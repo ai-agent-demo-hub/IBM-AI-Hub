@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IBM Consulting AI Agents</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a consulting-grade showcase you present to a client
+   IDEA an enterprise consulting site: flat grid, hairline rules, square tiles, light headline
+   PICTURE the featured demo running live in the hero, full demos open in a presenter stage
+   COLOUR white / gray-10 layers, ink #161616, one blue #0f62fe, black footer
+   TYPE IBM Plex Sans 300 for display, 400/600 for text
+   LAYOUT masthead, breadcrumb, headline left + live preview right; tabs; 4-up tile grid; stacks under 600px */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#161616);--ink:light-dark(#161616,#f4f4f4);--muted:light-dark(#525252,#c6c6c6);--layer:light-dark(#f4f4f4,#262626);--layer-h:light-dark(#e8e8e8,#333);--line:light-dark(#e0e0e0,#393939);--link:light-dark(#0f62fe,#78a9ff);--blue:#0f62fe;--blue-h:#0050e6}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--link)}
+.wrap{max-width:1312px;margin:0 auto;padding-inline:max(16px,4vw)}
+.mast{position:sticky;top:0;z-index:5;height:48px;background:var(--bg);border-bottom:1px solid var(--line)}
+.mast .wrap{display:flex;align-items:center;height:100%;gap:24px}
+.brand{font-weight:600;font-size:16px;white-space:nowrap}
+.brand span{font-weight:400}
+.nav{display:flex;gap:4px;margin-left:auto}
+.nav button{background:none;border:0;height:47px;padding:0 14px;cursor:pointer;font-size:14px;color:var(--muted);border-bottom:2px solid transparent}
+.nav button:hover{color:var(--ink);background:var(--layer)}
+.nav button:focus-visible,.tab:focus-visible,.tile:focus-visible,.btn:focus-visible,.ib:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+.crumb{font-size:14px;color:var(--muted);padding-top:24px}
+.crumb b{font-weight:400;color:var(--ink)}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px;padding-block:32px 64px;align-items:center}
+h1{font-weight:300;font-size:clamp(34px,4.4vw,54px);line-height:1.1;letter-spacing:-.01em;margin:0 0 20px;text-wrap:balance}
+.lead{font-size:18px;color:var(--muted);max-width:34em;margin:0 0 32px}
+.ctas{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:space-between;gap:48px;min-height:48px;padding:0 16px;border:0;cursor:pointer;font-size:14px;text-align:left;background:var(--blue);color:#fff}
+.btn:hover{background:var(--blue-h)}
+.btn.ghost{background:none;color:var(--link);padding-inline:0;gap:12px}
+.btn.ghost:hover{text-decoration:underline}
+.btn.sec{background:#393939;color:#fff}.btn.sec:hover{background:#4c4c4c}
+.btn.danger{background:#da1e28}.btn.danger:hover{background:#b81921}
+.pv{position:relative;aspect-ratio:16/10;background:var(--layer);overflow:hidden;border:1px solid var(--line)}
+.pv iframe{position:absolute;top:0;left:0;width:1280px;height:800px;border:0;transform-origin:0 0;pointer-events:none;background:#fff}
+.pv .cap{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;background:#161616;color:#f4f4f4;font-size:14px}
+.pv .cap button{background:var(--blue);color:#fff;border:0;min-height:40px;padding:0 16px;cursor:pointer;white-space:nowrap}
+.pv .none{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);padding:24px;text-align:center}
+.band{background:var(--layer);padding-block:48px 72px}
+.band.plain{background:var(--bg)}
+h2{font-weight:400;font-size:32px;line-height:1.2;margin:0 0 8px}
+.sub{color:var(--muted);margin:0 0 24px;max-width:46em}
+.tabs{display:flex;overflow-x:auto;border-bottom:1px solid var(--line);margin-bottom:32px}
+.tab{flex:none;background:none;border:0;border-bottom:2px solid transparent;padding:12px 16px;min-height:48px;cursor:pointer;color:var(--muted);font-size:14px;white-space:nowrap}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected=true]{color:var(--ink);font-weight:600;border-color:var(--blue)}
+.view{display:flex;flex-wrap:wrap;align-items:center;gap:2px;margin-bottom:8px}
+.view span{font-size:14px;color:var(--muted);margin-right:12px}
+.view button{min-height:40px;padding:0 16px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:14px}
+.view button[aria-pressed=true]{background:#161616;color:#fff;border-color:#161616}
+:root[data-theme=dark] .view button[aria-pressed=true]{background:#f4f4f4;color:#161616}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .view button[aria-pressed=true]{background:#f4f4f4;color:#161616}}
+.tab b{font-weight:400;color:var(--muted);margin-left:6px}
+.grp{margin-bottom:48px}
+.gh{display:flex;align-items:baseline;gap:12px;border-top:1px solid var(--ink);padding-top:16px;margin-bottom:16px}
+.gh h3{font-weight:400;font-size:24px;line-height:1.25;margin:0}
+.gh span{color:var(--muted);font-size:14px;white-space:nowrap}
+.empty{padding:32px;background:var(--bg);color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:0}
+.grid{border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.tile{position:relative;display:flex;flex-direction:column;padding:24px;background:var(--bg);border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);text-align:left}
+.thumb{display:block;width:100%;aspect-ratio:16/10;margin-bottom:24px;border:1px solid var(--line);background:#e0e0e0;overflow:hidden;cursor:pointer;padding:0}
+.thumb img{display:block;width:100%;height:100%;object-fit:cover}
+.thumb .ph{display:grid;place-items:center;height:100%;font-size:32px;color:#525252}
+.acts{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;margin-top:auto;padding-top:24px}
+.acts .btn{min-height:48px;gap:32px;font-size:16px}
+.btn.out{background:none;color:var(--ink);border:1px solid var(--ink)}
+.btn.out:hover{background:var(--layer-h)}
+a.btn{text-decoration:none}
+.acts .lnk{font-size:16px;color:var(--link)}
+.band.plain .tile{background:var(--layer)}
+.thumb:hover img{opacity:.92}
+.tile .cat{font-size:12px;color:var(--muted);margin-bottom:12px}
+.tile h3{font-weight:400;font-size:22px;line-height:1.3;margin:0 0 12px}
+.tile p{margin:0;font-size:16px;color:var(--muted)}
+.tile .run{position:absolute;left:16px;bottom:18px;font-size:14px;color:var(--link)}
+.tile .arr{position:absolute;right:16px;bottom:16px;color:var(--link);font-size:22px;line-height:1}
+.tile .ed{position:absolute;top:8px;right:8px;width:36px;height:36px;border:0;background:none;color:var(--muted);cursor:pointer;opacity:.0;font-size:18px}
+.tile:hover .ed,.tile .ed:focus-visible{opacity:1}
+.tile .ed:hover{background:var(--line);color:var(--ink)}
+@media(hover:none){.tile .ed{opacity:1}}
+.add{background:var(--bg);align-items:flex-start;justify-content:center;cursor:pointer;min-height:240px}
+.add:hover{background:var(--layer-h)}
+.add h3{color:var(--link)}
+.howto{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;border-top:1px solid var(--line);padding-top:24px}
+.howto h3{font-weight:600;font-size:16px;margin:0 0 8px}
+.howto p{margin:0;color:var(--muted);font-size:15px}
+code{font:14px "IBM Plex Mono",ui-monospace,monospace;background:var(--layer);padding:1px 4px;overflow-wrap:anywhere}
+footer{background:#161616;color:#c6c6c6;font-size:14px;padding-block:40px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}
+footer b{color:#f4f4f4;font-weight:600}
+/* stage */
+.stage{position:fixed;inset:0;z-index:20;display:none;flex-direction:column;background:#161616}
+.stage.on{display:flex}
+.sbar{display:flex;align-items:center;gap:4px;height:48px;padding-left:16px;color:#f4f4f4;border-bottom:1px solid #393939;flex:none}
+.sbar .t{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+.sbar .t span{color:#a8a8a8;margin-left:12px}
+.ib{width:48px;height:47px;border:0;background:none;color:#f4f4f4;cursor:pointer;font-size:18px;flex:none}
+.ib:hover{background:#353535}
+a.ib{display:grid;place-items:center;text-decoration:none}a.ib[hidden]{display:none}
+.ib[aria-pressed=true]{background:#393939}
+.sbody{flex:1;display:flex;min-height:0}
+.sbody iframe{flex:1;border:0;background:#fff;width:100%}
+.sbody video{flex:1;width:100%;min-height:0;background:#000;object-fit:contain}
+.sbody [hidden]{display:none}
+.pv video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+.notes{width:320px;flex:none;background:#262626;color:#e0e0e0;padding:20px;overflow:auto;display:none;font-size:15px;white-space:pre-wrap}
+.notes.on{display:block}
+.notes h4{margin:0 0 12px;font-weight:600;color:#fff;font-size:14px}
+/* modal */
+.modal{position:fixed;inset:0;z-index:30;display:none;place-items:center;background:rgba(22,22,22,.6);padding:16px}
+.modal.on{display:grid}
+.panel{background:var(--bg);width:min(640px,100%);max-height:calc(100% - 32px);overflow:auto;border-top:3px solid var(--blue)}
+.panel header{display:flex;justify-content:space-between;align-items:start;padding:16px 16px 0 24px}
+.panel h2{font-size:24px;margin:8px 0}
+.panel .x{width:48px;height:48px;border:0;background:none;font-size:20px;cursor:pointer;color:var(--ink)}
+.fields{padding:8px 24px 24px;display:grid;gap:18px}
+.row2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px}
+label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+input[type=text],textarea,select{width:100%;min-height:44px;padding:10px 14px;font-size:16px;background:var(--layer);border:0;border-bottom:1px solid var(--muted);border-radius:0}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--blue);outline-offset:-2px}
+textarea{min-height:88px;resize:vertical}
+.seg{display:flex;gap:2px}
+.seg label{flex:1;margin:0;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;background:var(--layer);font-size:14px;color:var(--ink);cursor:pointer}
+.seg input{accent-color:var(--blue)}
+.drop{border:1px dashed var(--muted);padding:18px;text-align:center;font-size:14px;color:var(--muted);background:var(--layer)}
+.drop input{display:block;margin:10px auto 0;font-size:14px;max-width:100%}
+.hint{font-size:13px;color:var(--muted);margin:6px 0 0}
+.foot{display:flex;flex-wrap:wrap;gap:2px;justify-content:flex-end}
+.foot .btn{flex:1 1 160px;min-height:64px;align-items:flex-start;padding-top:14px}
+.dropall{position:fixed;inset:0;z-index:40;display:none;place-items:center;background:rgba(15,98,254,.88);color:#fff;font-size:28px;font-weight:300}
+.dropall.on{display:grid}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:50;background:#393939;color:#f4f4f4;border-left:3px solid #42be65;padding:14px 20px;font-size:14px;display:none;max-width:calc(100% - 32px)}
+.toast.on{display:block}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}.howto{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.nav button.opt{display:none}.notes{position:absolute;inset:48px 0 0 auto;width:min(320px,90%)}.row2{grid-template-columns:minmax(0,1fr)}.sbar .t span{display:none}.tile{padding:16px}}
+
+</style>
+</head>
+<body>
+<header class="mast"><div class="wrap">
+  <div class="brand" id="brand"></div>
+  <nav class="nav">
+    <button id="nPresent">Present</button>
+    <button id="nAdd">Add demo</button>
+    <button id="nSet" class="opt">Settings</button>
+  </nav>
+</div></header>
+
+<main>
+  <div class="wrap">
+    <div class="crumb">Home / <span id="crumbMid">Client demos</span><b id="crumbClient"></b></div>
+    <section class="hero">
+      <div>
+        <h1 id="headline"></h1>
+        <p class="lead" id="intro"></p>
+        <div class="ctas">
+          <button class="btn" id="hStart">Start presenting <span aria-hidden="true">→</span></button>
+          <button class="btn ghost" id="hAdd">Add your demos <span aria-hidden="true">→</span></button>
+        </div>
+      </div>
+      <div class="pv" id="pv"></div>
+    </section>
+  </div>
+
+  <section class="band"><div class="wrap">
+    <h2>Demos</h2>
+    <p class="sub">Pick a demo to open it full screen. Presenting steps through the demos in the group you have selected.</p>
+    <div class="view" role="group" aria-label="Group demos by"><span>Group by</span><button id="byLob" data-by="lob">Line of business</button><button id="byInd" data-by="industry">Industry</button></div>
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div id="groups"></div>
+  </div></section>
+
+  <section class="band plain"><div class="wrap">
+    <h2>Adding your own demos</h2>
+    <p class="sub">Three demos are included as samples so you can try the hub; edit or delete them any time.</p>
+    <div class="howto">
+      <div><h3>Upload recordings or HTML demos</h3><p>Choose <b>Add demo</b>, or drag MP4, WebM or MOV recordings or <code>.html</code> files onto this page. Recordings play full screen with normal video controls.</p></div>
+      <div><h3>Link a path or URL</h3><p>Put the hub in the same folder as your demos and link them by path, such as <code>recordings/hr-onboarding.mp4</code>. Links work when you open this file from your computer or your own server.</p></div>
+      <div><h3>Keep and move your setup</h3><p>Demos are saved in this browser. In <b>Settings</b>, copy your setup as text and import it on another machine before the meeting.</p></div>
+    </div>
+  </div></section>
+</main>
+
+<footer><div class="wrap"><span><b id="fBrand"></b> · Demos prepared for <span id="fClient"></span></span><span>Press Esc to leave a demo · ← → to switch</span></div></footer>
+
+<div class="stage" id="stage" role="dialog" aria-modal="true" aria-label="Demo">
+  <div class="sbar">
+    <div class="t" id="sTitle"></div>
+    <button class="ib" id="sPrev" title="Previous demo" aria-label="Previous demo">‹</button>
+    <button class="ib" id="sNext" title="Next demo" aria-label="Next demo">›</button>
+    <a class="ib" id="sExt" href="#" target="_blank" rel="noopener" title="Open in new tab" aria-label="Open in new tab" hidden>↗</a>
+    <button class="ib" id="sReload" title="Restart demo" aria-label="Restart demo">↻</button>
+    <button class="ib" id="sNotes" title="Speaker notes" aria-label="Speaker notes" aria-pressed="false">≡</button>
+    <button class="ib" id="sFull" title="Full screen" aria-label="Full screen">⛶</button>
+    <button class="ib" id="sClose" title="Close" aria-label="Close">✕</button>
+  </div>
+  <div class="sbody" style="position:relative">
+    <iframe id="sFrame" title="Demo" allow="fullscreen; clipboard-write"></iframe>
+    <video id="sVideo" controls playsinline hidden></video>
+    <aside class="notes" id="sNotesP"><h4>Speaker notes</h4><div id="sNotesT"></div></aside>
+  </div>
+</div>
+
+<div class="modal" id="mDemo"><form class="panel" id="fDemo">
+  <header><h2 id="fHead">Add demo</h2><button type="button" class="x" data-close aria-label="Close">✕</button></header>
+  <div class="fields">
+    <div class="seg" role="radiogroup">
+      <label><input type="radio" name="kind" value="file" id="kFile" checked> File</label>
+      <label><input type="radio" name="kind" value="url" id="kUrl"> Path or URL</label>
+    </div>
+    <div id="srcFile"><div class="drop">Choose recordings (MP4, WebM, MOV) or HTML demos, or drop them here<input type="file" id="fFile" accept=".html,.htm,text/html,video/*,.mp4,.webm,.mov,.m4v" multiple></div><p class="hint" id="fFileHint"></p></div>
+    <div id="srcUrl" hidden><label for="fUrl">Path or URL</label><input type="text" id="fUrl" placeholder="recordings/hr-onboarding.mp4"><p class="hint">Relative paths are read from the folder this hub sits in. Some websites refuse to be shown inside another page.</p></div>
+    <div><label for="fTitle">Title</label><input type="text" id="fTitle"></div>
+    <div><label for="fDesc">Short description</label><textarea id="fDesc" rows="2"></textarea></div>
+    <div class="row2" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">
+      <div><label for="fLob">Line of business</label><input type="text" id="fLob" list="lobs" placeholder="HR"><datalist id="lobs"></datalist></div>
+      <div><label for="fInd">Industry</label><input type="text" id="fInd" list="inds" placeholder="Cross-industry"><datalist id="inds"></datalist></div>
+      <div><label for="fDur">Length</label><input type="text" id="fDur" placeholder="5 min"></div>
+    </div>
+    <div><label for="fLive">Live app link (optional)</label><input type="text" id="fLive" placeholder="https://"><p class="hint">Adds a View live app button that opens the app in a new tab.</p></div>
+    <div><label for="fNotes">Speaker notes</label><textarea id="fNotes" rows="4"></textarea></div>
+  </div>
+  <div class="foot">
+    <button type="button" class="btn danger" id="fDel" hidden>Delete demo</button>
+    <button type="button" class="btn sec" data-close>Cancel</button>
+    <button type="submit" class="btn">Save demo</button>
+  </div>
+</form></div>
+
+<div class="modal" id="mSet"><form class="panel" id="fSet">
+  <header><h2>Settings</h2><button type="button" class="x" data-close aria-label="Close">✕</button></header>
+  <div class="fields">
+    <div class="row2">
+      <div><label for="sBrand">Hub name</label><input type="text" id="sBrand"></div>
+      <div><label for="sClient">Client</label><input type="text" id="sClient"></div>
+    </div>
+    <div><label for="sHead">Headline</label><input type="text" id="sHead"></div>
+    <div><label for="sIntro">Introduction</label><textarea id="sIntro" rows="3"></textarea></div>
+    <div><label for="sBackup">Setup backup</label><textarea id="sBackup" rows="4" placeholder="Paste a copied setup here and choose Import"></textarea>
+      <div class="ctas" style="margin-top:8px;gap:8px">
+        <button type="button" class="btn sec" id="bCopy">Copy setup</button>
+        <button type="button" class="btn sec" id="bImport">Import</button>
+        <button type="button" class="btn ghost" id="bReset">Reset to samples</button>
+      </div></div>
+  </div>
+  <div class="foot"><button type="button" class="btn sec" data-close>Cancel</button><button type="submit" class="btn">Save settings</button></div>
+</form></div>
+
+<div class="dropall" id="dropall">Drop recordings or HTML demos to add them</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>'d'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const KEY='demohub.v1';
+const DEFAULT={brand:'IBM Consulting AI Agents',client:'',headline:'Intelligent agents for SAP, shown end to end',intro:'Recorded walkthroughs of our SAP AI agents and copilots across HR, order to cash, source to pay, finance and customer service.',demos:[]};
+const BUNDLED=[
+{
+"id": "employee-self-service",
+"kind": "video",
+"src": "videos/employee-self-service.mp4",
+"thumb": "thumbs/employee-self-service.jpg",
+"title": "Employee Self-Service Agents",
+"desc": "Employees update their phone number and home address in SuccessFactors by chatting with Joule or sending an email; the data is validated before it is saved.",
+"lob": "HR",
+"industry": "Cross-industry",
+"dur": "2:31",
+"notes": "Show the chat first, then the email route.\nPoint out the address validation before the SuccessFactors update."
+},
+{
+"id": "probation-management",
+"kind": "video",
+"src": "videos/probation-management.mp4",
+"thumb": "thumbs/probation-management.jpg",
+"title": "Employee Probation Management Agent",
+"desc": "Reviews probation readiness from SuccessFactors performance, goals and feedback, recommends skills, and updates the probation date on the manager's request.",
+"lob": "HR",
+"industry": "Cross-industry",
+"dur": "3:43",
+"notes": "Opens with the challenge and architecture slides; the live agent starts about two-thirds in."
+},
+{
+"id": "hr-letters-askhr",
+"title": "HR Letters with AskHR, Joule and Aviator",
+"desc": "Agents from IBM, SAP and OpenText work as one service to produce an employee verification letter in seconds, straight from SAP SuccessFactors.",
+"lob": "HR",
+"industry": "Cross-industry",
+"dur": "0:42",
+"notes": "Short clip: the employee asks for a Verification of Employment letter, confirms, and opens the generated PDF.",
+"kind": "video",
+"src": "videos/hr-letters-askhr.mp4",
+"thumb": "thumbs/hr-letters-askhr.jpg"
+},
+{
+"id": "order-unblocking",
+"kind": "video",
+"src": "videos/order-unblocking.mp4",
+"thumb": "thumbs/order-unblocking.jpg",
+"title": "Order Unblocking",
+"desc": "AI triage for blocked and incomplete sales orders: credit, pricing, billing and completeness checks per persona, with one-click release or fix written live to S/4HANA.",
+"lob": "Order to Cash",
+"industry": "Cross-industry",
+"dur": "4:01",
+"notes": "Switch personas (credit controller, pricing analyst, orders specialist) to show each sees only their actionable blocks."
+},
+{
+"id": "orders-cockpit",
+"kind": "video",
+"src": "videos/orders-cockpit.mp4",
+"thumb": "thumbs/orders-cockpit.jpg",
+"title": "Orders Cockpit",
+"desc": "Triage live sales orders: blocked and overdue lists, root cause per order, and a chat assistant on SAP Gen AI Hub.",
+"lob": "Order to Cash",
+"industry": "Cross-industry",
+"dur": "12:07",
+"notes": "Longest recording: skip ahead to the cockpit assistant if time is short."
+},
+{
+"id": "ask-o2c-teams-agent",
+"kind": "video",
+"src": "videos/ask-o2c-teams-agent.mp4",
+"thumb": "thumbs/ask-o2c-teams-agent.jpg",
+"title": "Ask O2C Teams Agent",
+"desc": "The order-to-cash agent answering order, delivery and billing questions inside Microsoft Teams.",
+"lob": "Order to Cash",
+"industry": "Cross-industry",
+"dur": "4:20",
+"notes": "Highlight the comparison of orders 12570 and 12524 near the end."
+},
+{
+"id": "condition-contracts-copilot",
+"kind": "video",
+"src": "videos/condition-contracts-copilot.mp4",
+"thumb": "thumbs/condition-contracts-copilot.jpg",
+"title": "Condition Contracts Copilot",
+"desc": "Rebate agreements and settlement contracts, with an assistant that explains each condition.",
+"lob": "Order to Cash",
+"industry": "Consumer goods",
+"dur": "4:32",
+"notes": "Mass upload of 100 rebate agreements from Excel: show the errors and warnings before applying."
+},
+{
+"id": "atp-explainer",
+"kind": "video",
+"src": "videos/atp-explainer.mp4",
+"thumb": "thumbs/atp-explainer.jpg",
+"title": "ATP Explainer",
+"desc": "Explains in plain language why an order line confirmed late, from the availability check to the schedule line.",
+"lob": "Order to Cash",
+"industry": "Consumer goods",
+"dur": "5:33",
+"notes": "Order 12567 shows two lines with two different outcomes."
+},
+{
+"id": "sales-pipeline-advisor",
+"title": "Sales Pipeline Advisor",
+"desc": "A custom Joule agent that ranks every deal on live SAP revenue and margin, so sales and finance agree which deals will land this quarter, and why.",
+"lob": "Order to Cash",
+"industry": "Cross-industry",
+"dur": "4:22",
+"notes": "Lead-to-cash story: in-quarter revenue, margin of the top 10, stalled deals and where marketing should focus.",
+"kind": "video",
+"src": "videos/sales-pipeline-advisor.mp4",
+"thumb": "thumbs/sales-pipeline-advisor.jpg"
+},
+{
+"id": "s2p-invoice-control-tower",
+"kind": "video",
+"src": "videos/s2p-invoice-control-tower.mp4",
+"thumb": "thumbs/s2p-invoice-control-tower.jpg",
+"title": "S2P Invoice Control Tower",
+"desc": "Invoice observability with autonomous agents, every number read from SAP.",
+"lob": "Source to Pay",
+"industry": "Consumer goods",
+"dur": "4:36",
+"notes": "Ends with two duplicate payments reversed in SAP."
+},
+{
+"id": "pr-invoice-match",
+"kind": "video",
+"src": "videos/pr-invoice-match.mp4",
+"thumb": "thumbs/pr-invoice-match.jpg",
+"title": "PR and Invoice Match with Joule",
+"desc": "From a supplier email to a purchase requisition and a price-mismatch check, with Joule offering to block, correct or escalate.",
+"lob": "Source to Pay",
+"industry": "Cross-industry",
+"dur": "1:34",
+"notes": ""
+},
+{
+"id": "vendor-reconciliation-agent",
+"kind": "video",
+"src": "videos/vendor-reconciliation-agent.mp4",
+"thumb": "thumbs/vendor-reconciliation-agent.jpg",
+"title": "Vendor Reconciliation Agent",
+"desc": "Ask Joule for a vendor's reconciliation status, see matched and open items, and draft an email to the vendor about discrepancies.",
+"lob": "Source to Pay",
+"industry": "Cross-industry",
+"dur": "3:31",
+"notes": ""
+},
+{
+"id": "guided-vendor-onboarding",
+"kind": "video",
+"src": "videos/guided-vendor-onboarding.mp4",
+"thumb": "thumbs/guided-vendor-onboarding.jpg",
+"title": "Guided Vendor Onboarding",
+"desc": "A guided form that validates the DUNS number and captures vendor address, bank and tax details for SAP, with voice-over.",
+"lob": "Source to Pay",
+"industry": "Cross-industry",
+"dur": "2:54",
+"notes": ""
+},
+{
+"id": "contract-specialist-agent",
+"kind": "video",
+"src": "videos/contract-specialist-agent.mp4",
+"thumb": "thumbs/contract-specialist-agent.jpg",
+"title": "Contract Specialist Agent",
+"desc": "Reads a new statement of work, checks it against past tenders and policies, and builds a compliant tender package in Joule.",
+"lob": "Source to Pay",
+"industry": "Cross-industry",
+"dur": "3:31",
+"notes": "Opens with the challenge and architecture slides before the Joule chat."
+},
+{
+"id": "finance-agent",
+"kind": "video",
+"src": "videos/finance-agent.mp4",
+"thumb": "thumbs/finance-agent.jpg",
+"title": "Finance Agent",
+"desc": "Ask the ledger: variance, accruals and close questions answered with citations.",
+"lob": "Finance",
+"industry": "Cross-industry",
+"dur": "4:17",
+"notes": "Runs in Microsoft Teams."
+},
+{
+"id": "finova-r2r-multi-agent",
+"kind": "video",
+"src": "videos/finova-r2r-multi-agent.mp4",
+"thumb": "thumbs/finova-r2r-multi-agent.jpg",
+"title": "Finova Record-to-Report Multi-Agent",
+"desc": "IBM TruQua Finova agents running the record-to-report close.",
+"lob": "Finance",
+"industry": "Cross-industry",
+"dur": "6:44",
+"notes": ""
+},
+{
+"id": "financial-close-agent",
+"kind": "video",
+"src": "videos/financial-close-agent.mp4",
+"thumb": "thumbs/financial-close-agent.jpg",
+"title": "Financial Close Agent",
+"desc": "Predicts period-end close risks in S/4HANA Finance, explains the cause and guides the fix, such as a GL account blocked for posting.",
+"lob": "Finance",
+"industry": "Cross-industry",
+"dur": "3:32",
+"notes": "Opens with the challenge and architecture slides."
+},
+{
+"id": "dispute-resolution-agent",
+"title": "Dispute Resolution Agent",
+"desc": "An agent in SAP Joule Work Desktop that reads, sorts and extracts every inbound customer request, and holds the risky ones for a person to approve.",
+"lob": "Customer service",
+"industry": "Energy and utilities",
+"dur": "2:13",
+"notes": "Captioned steps: incoming closing letter, inbox triage, Teams hand-off, then Joule analysing an email and its Excel attachment.",
+"kind": "video",
+"src": "videos/dispute-resolution-agent.mp4",
+"thumb": "thumbs/dispute-resolution-agent.jpg"
+},
+{
+"id": "customer-service-companion",
+"kind": "video",
+"src": "videos/customer-service-companion.mp4",
+"thumb": "thumbs/customer-service-companion.jpg",
+"title": "Customer Service Companion for High Tech",
+"desc": "A Joule companion for high-tech customer service on S/4HANA Cloud, from sales orders to contracts.",
+"lob": "Customer service",
+"industry": "High tech",
+"dur": "4:48",
+"notes": ""
+}
+];
+const REMOVED=['order-unblock','o2c','match','fc'];
+let st=null;
+try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!st||!Array.isArray(st.demos))st=JSON.parse(JSON.stringify(DEFAULT));
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+st.seen=Array.isArray(st.seen)?st.seen:[];
+{const add=BUNDLED.filter(b=>!st.seen.includes(b.id)&&!st.demos.some(d=>d.id===b.id));st.seen.push(...BUNDLED.map(b=>b.id).filter(i=>!st.seen.includes(i)));st.demos.unshift(...JSON.parse(JSON.stringify(add)))}
+st.demos=st.demos.filter(d=>!REMOVED.includes(d.id));
+if(st.brand==='SAP AI demos'||st.brand==='IBM AI Hub')st.brand='IBM Consulting AI Agents';
+if(st.brand==='Northlight Consulting'&&st.client==='Contoso Group'){st.brand=DEFAULT.brand;st.client='';st.headline=DEFAULT.headline;st.intro=DEFAULT.intro}
+for(const b of BUNDLED){const d=st.demos.find(x=>x.id===b.id);if(d){d.src=b.src;d.thumb=b.thumb}}
+save();
+
+/* uploaded file contents live in IndexedDB (falls back to memory) */
+const mem={};let dbp=null;
+const db=()=>dbp||(dbp=new Promise((res,rej)=>{try{const r=indexedDB.open('demohub',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}));
+const putF=async(id,h)=>{mem[id]=h;try{const d=await db();d.transaction('f','readwrite').objectStore('f').put(h,id)}catch(e){}};
+const delF=async id=>{delete mem[id];try{const d=await db();d.transaction('f','readwrite').objectStore('f').delete(id)}catch(e){}};
+const getF=async id=>{if(mem[id]!=null)return mem[id];try{const d=await db();return await new Promise(r=>{const q=d.transaction('f').objectStore('f').get(id);q.onsuccess=()=>r(q.result??null);q.onerror=()=>r(null)})}catch(e){return null}};
+
+const missing=d=>`<body style="font:16px system-ui;padding:40px;color:#525252"><h2 style="font-weight:300;color:#161616">This demo's file is not in this browser</h2><p>${esc(d.title)} was added on another browser or the browser storage was cleared. Edit the demo and choose its HTML file again.</p></body>`;
+async function load(fr,d){
+  fr.removeAttribute('srcdoc');fr.removeAttribute('src');
+  if(!d)return;
+  if(d.kind==='url'){fr.src=d.src;return}
+  const h=d.kind==='sample'?(document.getElementById(d.src)?.innerHTML):await getF(d.id);
+  fr.srcdoc=h||missing(d);
+}
+
+const VEXT=/\.(mp4|webm|mov|m4v|ogv)(\?|#|$)/i;
+const isVidFile=f=>f.type.startsWith('video/')||VEXT.test(f.name);
+const isHtmlFile=f=>/\.html?$/i.test(f.name)||f.type==='text/html';
+const isVid=d=>d&&(d.kind==='video'||d.kind==='vfile');
+const stored=d=>d&&(d.kind==='file'||d.kind==='vfile');
+async function vidSrc(d){if(d.kind==='video')return d.src;const b=await getF(d.id);return b instanceof Blob?URL.createObjectURL(b):''}
+const toastEl=$('#toast');let tt;
+const toast=m=>{toastEl.textContent=m;toastEl.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove('on'),2800)};
+
+/* grouping: line of business or industry */
+for(const d of st.demos){if(d.lob==null){d.lob=d.cat||'';delete d.cat}if(d.industry==null)d.industry=''}
+const LOBS=['HR','Order to Cash','Source to Pay','Finance','Customer service','Supply chain','Manufacturing','Sales','Asset management','IT','Analytics'];
+const INDS=['Cross-industry','Automotive','Banking','Consumer goods','Energy and utilities','Healthcare','High tech','Insurance','Manufacturing','Public sector','Retail','Telecom','Travel and transport'];
+let by=st.by==='industry'?'industry':'lob',cat='All';
+const gOf=d=>(d[by]||'').trim()||(by==='lob'?'Other':'Cross-industry');
+const ORDER=()=>by==='lob'?LOBS:INDS;
+const groupNames=()=>{const seen=[...new Set(st.demos.map(gOf))],o=ORDER();return seen.sort((a,b)=>{const i=o.indexOf(a),j=o.indexOf(b);return a==='Other'?1:b==='Other'?-1:(i<0?99:i)-(j<0?99:j)||a.localeCompare(b)})};
+const sorted=()=>{const g=groupNames();return st.demos.slice().sort((a,b)=>g.indexOf(gOf(a))-g.indexOf(gOf(b)))};
+const list=()=>cat==='All'?sorted():sorted().filter(d=>gOf(d)===cat);
+
+function renderText(){
+  $('#brand').textContent=st.brand;
+  $('#fBrand').textContent=st.brand;$('#fClient').textContent=st.client;
+  $('#crumbClient').textContent=st.client?' / '+st.client:'';$('#headline').textContent=st.headline;$('#intro').textContent=st.intro;
+  document.title=st.brand+(st.client?' · '+st.client:'');
+}
+function renderTabs(){
+  const g=groupNames();
+  if(cat!=='All'&&!g.includes(cat))cat='All';
+  $('#byLob').setAttribute('aria-pressed',by==='lob');$('#byInd').setAttribute('aria-pressed',by==='industry');
+  const n=c=>st.demos.filter(d=>gOf(d)===c).length;
+  $('#tabs').innerHTML=[['All',st.demos.length],...g.map(c=>[c,n(c)])].map(([c,k])=>`<button class="tab" role="tab" aria-selected="${c===cat}" data-cat="${esc(c)}">${esc(c)}<b>${k}</b></button>`).join('');
+  const opts=(base,key)=>[...new Set([...base,...st.demos.map(d=>(d[key]||'').trim()).filter(Boolean)])].map(c=>`<option value="${esc(c)}">`).join('');
+  $('#lobs').innerHTML=opts(LOBS,'lob');$('#inds').innerHTML=opts(INDS,'industry');
+}
+const safeUrl=u=>/^(https?:)?\/\//i.test(u||'')||/^[\w./-]+$/.test(u||'')?u:'';
+const tile=d=>{const other=by==='lob'?(d.industry||'Cross-industry'):(d.lob||'Other'),live=safeUrl(d.live);
+  const img=d.thumb?`<img src="${esc(d.thumb)}" alt="" loading="lazy">`:`<span class="ph" aria-hidden="true">${isVid(d)?'▶':'⧉'}</span>`;
+  const main=isVid(d)?`View recorded demo <span aria-hidden="true">▶</span>`:`Run demo <span aria-hidden="true">→</span>`;
+  return `<div class="tile">
+    <button class="thumb" data-open="${esc(d.id)}" tabindex="-1" aria-hidden="true">${img}</button>
+    <div class="cat">${esc(other)}${d.dur?' · '+esc(d.dur):''}</div><h3>${esc(d.title)}</h3><p>${esc(d.desc)}</p>
+    <div class="acts">${live?`<a class="btn" href="${esc(live)}" target="_blank" rel="noopener">View live app <span aria-hidden="true">↗</span></a>`:''}<button class="btn${live?' out':''}" data-open="${esc(d.id)}">${main}</button></div>
+    <button class="ed" data-edit="${esc(d.id)}" aria-label="Edit ${esc(d.title)}" title="Edit">✎</button></div>`};
+function renderGrid(){
+  const add=`<button class="tile add" id="tAdd"><h3>+ Add a demo</h3><p>Upload a recording or HTML file, or link a path.</p></button>`;
+  const gs=cat==='All'?groupNames():[cat];
+  if(!st.demos.length){$('#groups').innerHTML=`<div class="grid">${add}</div>`;return}
+  $('#groups').innerHTML=gs.map((g,i)=>{const L=st.demos.filter(d=>gOf(d)===g);
+    return `<section class="grp"><div class="gh"><h3>${esc(g)}</h3><span>${L.length} demo${L.length===1?'':'s'}</span></div><div class="grid">${L.map(tile).join('')}${i===gs.length-1?add:''}</div></section>`}).join('');
+}
+const pvBox=$('#pv');let pvFrame=null,pvUrl=null;
+function fitPv(){if(pvFrame)pvFrame.style.transform=`scale(${pvBox.clientWidth/1280})`}
+const pvRO=new ResizeObserver(fitPv);pvRO.observe(pvBox);
+function renderPv(){
+  const d=list()[0]||st.demos[0];
+  if(!d){pvFrame=null;pvBox.innerHTML='<div class="none">No demos yet. Add your first one to see it previewed here.</div>';return}
+  if(pvUrl){URL.revokeObjectURL(pvUrl);pvUrl=null}
+  const cap=`<div class="cap"><span>Featured: ${esc(d.title)}</span><button data-open="${esc(d.id)}">${isVid(d)?'Play recording':'Run demo'}</button></div>`;
+  if(isVid(d)){pvFrame=null;pvBox.innerHTML=`<video muted playsinline preload="none" tabindex="-1" aria-hidden="true"${d.thumb?` poster="${esc(d.thumb)}"`:''}></video>${cap}`;if(d.thumb)return;const v=pvBox.querySelector('video');vidSrc(d).then(u=>{if(!u)return;if(d.kind==='vfile')pvUrl=u;v.src=u+(d.kind==='vfile'?'#t=1':'')});return}
+  pvBox.innerHTML=`<iframe tabindex="-1" aria-hidden="true" title="Preview"></iframe>${cap}`;
+  pvFrame=pvBox.querySelector('iframe');fitPv();load(pvFrame,d);
+}
+function render(){renderText();renderTabs();renderGrid();renderPv()}
+
+/* stage */
+const stage=$('#stage'),frame=$('#sFrame'),vid=$('#sVideo');let order=[],idx=0,vUrl=null;
+const stopVid=()=>{vid.pause();vid.removeAttribute('src');vid.load();if(vUrl){URL.revokeObjectURL(vUrl);vUrl=null}};
+function show(){
+  const d=order[idx];if(!d)return;
+  $('#sTitle').innerHTML=esc(d.title)+`<span>${idx+1} of ${order.length}</span>`;
+  $('#sNotesT').textContent=d.notes||'No notes for this demo. Add them with Edit.';
+  const ext=$('#sExt');ext.hidden=d.kind!=='url';if(d.kind==='url')ext.href=d.src;
+  stopVid();const v=isVid(d);if(d.thumb)vid.poster=d.thumb;else vid.removeAttribute('poster');frame.hidden=v;vid.hidden=!v;
+  if(!v){load(frame,d);return}
+  load(frame,null);const my=d;
+  vidSrc(d).then(u=>{if(order[idx]!==my){if(my.kind==='vfile'&&u)URL.revokeObjectURL(u);return}
+    if(!u){toast('This recording is not in this browser. Edit the demo and choose the file again.');return}
+    if(my.kind==='vfile')vUrl=u;vid.src=u});
+}
+function openDemo(id){
+  order=list().some(d=>d.id===id)?list():st.demos.slice();
+  if(!order.length){openForm(null);return}
+  idx=Math.max(0,order.findIndex(d=>d.id===id));
+  stage.classList.add('on');document.body.style.overflow='hidden';show();$('#sClose').focus();
+}
+function closeStage(){stage.classList.remove('on');document.body.style.overflow='';load(frame,null);stopVid();if(document.fullscreenElement)document.exitFullscreen?.().catch(()=>{})}
+const step=n=>{if(!order.length)return;idx=(idx+n+order.length)%order.length;show()};
+$('#sPrev').onclick=()=>step(-1);$('#sNext').onclick=()=>step(1);
+$('#sReload').onclick=()=>show();$('#sClose').onclick=closeStage;
+$('#sNotes').onclick=e=>{const on=$('#sNotesP').classList.toggle('on');e.currentTarget.setAttribute('aria-pressed',on)};
+$('#sFull').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():stage.requestFullscreen().catch(()=>toast('Full screen is blocked here. Use your browser\'s full screen instead.'))}catch(e){toast('Full screen is not available here.')}};
+
+/* demo form */
+const mDemo=$('#mDemo');let editing=null;
+function setKind(k){$('#kFile').checked=k!=='url';$('#kUrl').checked=k==='url';$('#srcFile').hidden=k==='url';$('#srcUrl').hidden=k!=='url'}
+function openForm(d){
+  editing=d;$('#fDemo').reset();
+  $('#fHead').textContent=d?'Edit demo':'Add demo';
+  $('#fTitle').value=d?.title||'';$('#fDesc').value=d?.desc||'';$('#fLob').value=d?d.lob||'':(by==='lob'&&cat!=='All'&&cat!=='Other'?cat:'');$('#fInd').value=d?d.industry||'':(by==='industry'&&cat!=='All'?cat:'');
+  $('#fDur').value=d?.dur||'';$('#fNotes').value=d?.notes||'';$('#fLive').value=d?.live||'';$('#fUrl').value=d?.kind==='url'?d.src:'';
+  $('#fFileHint').textContent=d?(d.kind==='sample'?'Built-in sample. Choose a file to replace it with your own.':stored(d)?'Leave empty to keep the current file.':''):'Choosing several files adds one demo for each.';
+  setKind(d?.kind==='url'?'url':'file');
+  const del=$('#fDel');del.hidden=!d;del.textContent='Delete demo';del.dataset.armed='';
+  mDemo.classList.add('on');$('#fTitle').focus();
+}
+document.querySelectorAll('input[name=kind]').forEach(r=>r.onchange=()=>setKind(r.value));
+const nameOf=f=>f.name.replace(/\.html?$/i,'').replace(/[-_]+/g,' ').replace(/^\w/,c=>c.toUpperCase());
+async function addFiles(files,base){
+  const fs=[...files].filter(f=>isVidFile(f)||isHtmlFile(f));
+  for(const f of fs){
+    const id=uid(),vf=isVidFile(f);await putF(id,vf?f:await f.text());
+    st.demos.push({id,kind:vf?'vfile':'file',src:f.name,title:(fs.length===1&&base?.title)||nameOf(f),desc:base?.desc||'',lob:base?.lob||'',industry:base?.industry||'',dur:base?.dur||'',notes:base?.notes||''});
+  }
+  return fs.length;
+}
+$('#fDemo').onsubmit=async e=>{
+  e.preventDefault();
+  const kind=$('#kUrl').checked?'url':'file',files=$('#fFile').files,url=$('#fUrl').value.trim();
+  const v={title:$('#fTitle').value.trim(),desc:$('#fDesc').value.trim(),lob:$('#fLob').value.trim(),industry:$('#fInd').value.trim(),dur:$('#fDur').value.trim(),notes:$('#fNotes').value.trim(),live:$('#fLive').value.trim()};
+  if(kind==='url'&&!url){toast('Enter a path or URL for the demo.');$('#fUrl').focus();return}
+  if(editing){
+    Object.assign(editing,v);if(!editing.title)editing.title='Untitled demo';
+    if(kind==='url'){if(stored(editing))delF(editing.id);editing.kind=VEXT.test(url)?'video':'url';editing.src=url}
+    else if(files.length){const f=[...files][0],vf=isVidFile(f);await putF(editing.id,vf?f:await f.text());editing.kind=vf?'vfile':'file';editing.src=f.name;if(!v.title)editing.title=nameOf(f)}
+    else if(!stored(editing)&&editing.kind!=='sample'){toast('Choose a file, or switch back to Path or URL.');return}
+  }else if(kind==='url'){st.demos.push({id:uid(),kind:VEXT.test(url)?'video':'url',src:url,...v,title:v.title||url.split('/').filter(Boolean).pop()||'Untitled demo'})}
+  else{const n=await addFiles(files,v);if(!n){toast('Choose at least one recording or HTML file.');return}}
+  save();mDemo.classList.remove('on');render();toast(editing?'Demo updated':'Demo added');
+};
+$('#fDel').onclick=e=>{
+  const b=e.currentTarget;
+  if(!b.dataset.armed){b.dataset.armed='1';b.textContent='Click again to delete';return}
+  if(stored(editing))delF(editing.id);
+  st.demos=st.demos.filter(d=>d!==editing);save();mDemo.classList.remove('on');render();toast('Demo deleted');
+};
+
+/* settings */
+const mSet=$('#mSet');
+function openSet(){$('#sBrand').value=st.brand;$('#sClient').value=st.client;$('#sHead').value=st.headline;$('#sIntro').value=st.intro;$('#sBackup').value='';$('#bReset').dataset.armed='';$('#bReset').textContent='Reset to samples';mSet.classList.add('on');$('#sBrand').focus()}
+$('#fSet').onsubmit=e=>{e.preventDefault();st.brand=$('#sBrand').value.trim()||'IBM Consulting AI Agents';st.client=$('#sClient').value.trim();st.headline=$('#sHead').value.trim()||'Client demos';st.intro=$('#sIntro').value.trim();save();mSet.classList.remove('on');render();toast('Settings saved')};
+$('#bCopy').onclick=async()=>{
+  const out=JSON.parse(JSON.stringify(st));
+  let skipped=0;for(const d of out.demos){if(d.kind==='file')d.html=await getF(d.id);if(d.kind==='vfile')skipped++}
+  const txt=JSON.stringify(out);$('#sBackup').value=txt;
+  try{await navigator.clipboard.writeText(txt);toast(skipped?`Setup copied. ${skipped} uploaded recording${skipped>1?'s are':' is'} too large to include; add ${skipped>1?'them':'it'} again on the other machine.`:'Setup copied, including uploaded files')}catch(e){$('#sBackup').select();toast('Copy blocked: the setup is selected in the box, press Ctrl+C')}
+};
+$('#bImport').onclick=async()=>{
+  let o;try{o=JSON.parse($('#sBackup').value)}catch(e){toast('That text is not a valid setup.');return}
+  if(!o||!Array.isArray(o.demos)){toast('That text is not a valid setup.');return}
+  for(const d of o.demos){d.id=String(d.id||uid());if(d.html!=null){await putF(d.id,String(d.html));delete d.html}}
+  st={brand:String(o.brand||'IBM Consulting AI Agents'),client:String(o.client||''),headline:String(o.headline||'Client demos'),intro:String(o.intro||''),by,demos:o.demos};
+  for(const d of st.demos){if(d.lob==null){d.lob=d.cat||'';delete d.cat}if(d.industry==null)d.industry=''}
+  save();mSet.classList.remove('on');render();toast(`Imported ${o.demos.length} demos`);
+};
+$('#bReset').onclick=e=>{
+  const b=e.currentTarget;if(!b.dataset.armed){b.dataset.armed='1';b.textContent='Click again to reset';return}
+  st.demos.filter(stored).forEach(d=>delF(d.id));
+  st=JSON.parse(JSON.stringify(DEFAULT));st.by=by;st.seen=BUNDLED.map(b=>b.id);st.demos.unshift(...JSON.parse(JSON.stringify(BUNDLED)));save();mSet.classList.remove('on');render();toast('Reset to sample demos');
+};
+
+/* events */
+document.addEventListener('click',e=>{
+  const ed=e.target.closest('[data-edit]');if(ed){e.stopPropagation();openForm(st.demos.find(d=>d.id===ed.dataset.edit));return}
+  const op=e.target.closest('[data-open]');if(op){openDemo(op.dataset.open);return}
+  const tb=e.target.closest('[data-cat]');if(tb){cat=tb.dataset.cat;renderTabs();renderGrid();renderPv();return}
+  const bb=e.target.closest('[data-by]');if(bb){by=bb.dataset.by;st.by=by;cat='All';save();renderTabs();renderGrid();renderPv();return}
+  if(e.target.closest('#tAdd'))openForm(null);
+  if(e.target.closest('[data-close]')||e.target.classList.contains('modal'))e.target.closest('.modal').classList.remove('on');
+});
+document.addEventListener('keydown',e=>{
+  const typing=/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||'');
+  if(e.key==='Escape'){const m=document.querySelector('.modal.on');if(m){m.classList.remove('on');return}if(stage.classList.contains('on')&&!document.fullscreenElement)closeStage();return}
+  if(stage.classList.contains('on')&&!typing){if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)}
+  const t=e.target.closest?.('.tile[data-open]');if(t&&(e.key==='Enter'||e.key===' ')&&e.target===t){e.preventDefault();openDemo(t.dataset.open)}
+});
+$('#nPresent').onclick=$('#hStart').onclick=()=>openDemo(list()[0]?.id);
+$('#nAdd').onclick=$('#hAdd').onclick=()=>openForm(null);
+$('#nSet').onclick=openSet;
+
+/* drag files anywhere on the page */
+const da=$('#dropall');let dc=0;
+const isFiles=e=>[...(e.dataTransfer?.types||[])].includes('Files');
+document.addEventListener('dragenter',e=>{if(!isFiles(e))return;e.preventDefault();dc++;da.classList.add('on')});
+document.addEventListener('dragleave',e=>{if(!isFiles(e))return;dc=Math.max(0,dc-1);if(!dc)da.classList.remove('on')});
+document.addEventListener('dragover',e=>{if(isFiles(e))e.preventDefault()});
+document.addEventListener('drop',async e=>{
+  if(!isFiles(e))return;e.preventDefault();dc=0;da.classList.remove('on');
+  if(mDemo.classList.contains('on')){$('#fFile').files=e.dataTransfer.files;$('#fFileHint').textContent=`${e.dataTransfer.files.length} file(s) ready. Save to add.`;return}
+  const n=await addFiles(e.dataTransfer.files,cat!=='All'&&cat!=='Other'?{[by]:cat}:{});
+  if(n){save();render();toast(`Added ${n} demo${n>1?'s':''}. Use ✎ on a tile to add notes.`)}else toast('Only recordings (MP4, WebM, MOV) and .html files can be added.');
+});
+
+render();
+}
+</script>
+</body>
+</html>

@@ -532,6 +532,8 @@ const isHtmlFile=f=>/\.html?$/i.test(f.name)||f.type==='text/html';
 const isVid=d=>d&&(d.kind==='video'||d.kind==='vfile');
 const stored=d=>d&&(d.kind==='file'||d.kind==='vfile');
 async function vidSrc(d){if(d.kind==='video')return d.src;const b=await getF(d.id);return b instanceof Blob?URL.createObjectURL(b):''}
+const BATCH={"orders-cockpit":1,"customer-service-companion":1,"finova-r2r-multi-agent":2,"contract-specialist-agent":2,"vendor-reconciliation-agent":2,"atp-explainer":3,"s2p-invoice-control-tower":3,"condition-contracts-copilot":3,"sales-pipeline-advisor":4,"order-unblocking":4,"finance-agent":4,"hr-letters-askhr":4,"financial-close-agent":5,"ask-o2c-teams-agent":5,"probation-management":5,"dispute-resolution-agent":5,"pr-invoice-match":5,"employee-self-service":6,"guided-vendor-onboarding":6};
+const altSrcs=(d,u)=>{const out=[u],m=/^videos\/([\w-]+)\.mp4$/.exec(d.src||''),b=m&&BATCH[m[1]];if(b){const f=encodeURIComponent(`videos ${b} of 6`)+'/'+m[1]+'.mp4';out.push('videos/'+f,f)}return out};
 const toastEl=$('#toast');let tt;
 const toast=m=>{toastEl.textContent=m;toastEl.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove('on'),2800)};
 
@@ -593,7 +595,7 @@ function render(){renderText();renderTabs();renderGrid();renderPv()}
 
 /* stage */
 const stage=$('#stage'),frame=$('#sFrame'),vid=$('#sVideo');let order=[],idx=0,vUrl=null;
-const stopVid=()=>{vid.pause();vid.removeAttribute('src');vid.load();if(vUrl){URL.revokeObjectURL(vUrl);vUrl=null}};
+const stopVid=()=>{vid.onerror=null;vid.pause();vid.removeAttribute('src');vid.load();if(vUrl){URL.revokeObjectURL(vUrl);vUrl=null}};
 function show(){
   const d=order[idx];if(!d)return;
   $('#sTitle').innerHTML=esc(d.title)+`<span>${idx+1} of ${order.length}</span>`;
@@ -604,7 +606,8 @@ function show(){
   load(frame,null);const my=d;
   vidSrc(d).then(u=>{if(order[idx]!==my){if(my.kind==='vfile'&&u)URL.revokeObjectURL(u);return}
     if(!u){toast('This recording is not in this browser. Edit the demo and choose the file again.');return}
-    if(my.kind==='vfile')vUrl=u;vid.src=u});
+    if(my.kind==='vfile'){vUrl=u;vid.src=u;return}
+    const tries=altSrcs(my,u);let k=0;vid.onerror=()=>{if(order[idx]!==my)return;k++;if(k<tries.length){vid.src=tries[k]}else{vid.onerror=null;toast('This recording could not be found. Check the videos folder.')}};vid.src=tries[0]});
 }
 function openDemo(id){
   order=list().some(d=>d.id===id)?list():st.demos.slice();

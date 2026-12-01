@@ -26,7 +26,7 @@ a{color:var(--link)}
 .brand{font-weight:600;font-size:16px;white-space:nowrap}
 .brand span{font-weight:400}
 .nav{display:flex;gap:4px;margin-left:auto}
-.nav button{background:none;border:0;height:47px;padding:0 14px;cursor:pointer;font-size:14px;color:var(--muted);border-bottom:2px solid transparent}
+.nav button{white-space:nowrap;background:none;border:0;height:47px;padding:0 14px;cursor:pointer;font-size:14px;color:var(--muted);border-bottom:2px solid transparent}
 .nav button:hover{color:var(--ink);background:var(--layer)}
 .nav button:focus-visible,.tab:focus-visible,.tile:focus-visible,.btn:focus-visible,.ib:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
 .crumb{font-size:14px;color:var(--muted);padding-top:24px}
@@ -114,6 +114,17 @@ a.ib{display:grid;place-items:center;text-decoration:none}a.ib[hidden]{display:n
 .sbody video{flex:1;width:100%;min-height:0;background:#000;object-fit:contain}
 .sbody [hidden]{display:none}
 .pv video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+.pv.reelbox{aspect-ratio:16/9;background:#000;border:0}
+.pv.reelbox video{object-fit:contain}
+.reeltabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-bottom:1px solid var(--line)}
+.reeltabs button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:56px;padding:10px 16px;border:0;border-bottom:2px solid transparent;background:none;cursor:pointer;text-align:left;color:var(--muted)}
+.reeltabs button b{font-weight:400;font-size:15px;color:var(--ink)}
+.reeltabs button span{font-size:13px}
+.reeltabs button:hover{background:var(--layer)}
+.reeltabs button[aria-selected=true]{border-bottom-color:var(--blue)}
+.reeltabs button[aria-selected=true] b{font-weight:600}
+.reeltabs button:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+
 .notes{width:320px;flex:none;background:#262626;color:#e0e0e0;padding:20px;overflow:auto;display:none;font-size:15px;white-space:pre-wrap}
 .notes.on{display:block}
 .notes h4{margin:0 0 12px;font-weight:600;color:#fff;font-size:14px}
@@ -143,7 +154,7 @@ textarea{min-height:88px;resize:vertical}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:50;background:#393939;color:#f4f4f4;border-left:3px solid #42be65;padding:14px 20px;font-size:14px;display:none;max-width:calc(100% - 32px)}
 .toast.on{display:block}
 @media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}.howto{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.nav button.opt{display:none}.notes{position:absolute;inset:48px 0 0 auto;width:min(320px,90%)}.row2{grid-template-columns:minmax(0,1fr)}.sbar .t span{display:none}.tile{padding:16px}}
+@media(max-width:600px){.nav button{padding:0 8px}.brand{font-size:14px}.mast .wrap{gap:8px}.nav button.opt{display:none}.notes{position:absolute;inset:48px 0 0 auto;width:min(320px,90%)}.row2{grid-template-columns:minmax(0,1fr)}.sbar .t span{display:none}.tile{padding:16px}}
 
 </style>
 </head>
@@ -169,7 +180,7 @@ textarea{min-height:88px;resize:vertical}
           <button class="btn ghost" id="hAdd">Add your demos <span aria-hidden="true">→</span></button>
         </div>
       </div>
-      <div class="pv" id="pv"></div>
+      <div><div class="pv" id="pv"></div></div>
     </section>
   </div>
 
@@ -266,7 +277,7 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>'d'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const KEY='demohub.v1';
-const DEFAULT={brand:'IBM Consulting AI Agents',client:'',headline:'Intelligent agents for SAP, shown end to end',intro:'Recorded walkthroughs of our SAP AI agents and copilots across HR, order to cash, source to pay, finance and customer service.',demos:[]};
+const DEFAULT={brand:'IBM Consulting AI Agents',client:'',headline:'Intelligent agents for SAP, shown end to end',intro:'Recorded walkthroughs of our SAP AI agents and copilots across HR, order to cash, source to pay, finance, customer service and supply chain.',demos:[]};
 const BUNDLED=[
 {
 "id": "employee-self-service",
@@ -495,6 +506,18 @@ const BUNDLED=[
 "industry": "High tech",
 "dur": "4:48",
 "notes": ""
+},
+{
+"id": "serial-number-audit",
+"title": "Material Serial Number Audit",
+"desc": "Checks whether SAP and Salesforce agree on where each serialised medical device is (consignment, loan or trunk stock), finds the root cause against the company's field inventory rules, and recommends a correction for a person to approve.",
+"lob": "Supply chain",
+"industry": "Healthcare",
+"dur": "3:45",
+"notes": "Built for Gore field inventory, running live on their SAP sandbox.\nAlso a strong reconciliation example: SAP vs Salesforce, root cause by rule, approve / reject / escalate, audit trail.",
+"kind": "video",
+"src": "videos%206%20of%206/serial-number-audit.mp4",
+"thumb": "thumbs/serial-number-audit.jpg"
 }
 ];
 const REMOVED=['order-unblock','o2c','match','fc'];
@@ -505,6 +528,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 st.seen=Array.isArray(st.seen)?st.seen:[];
 {const add=BUNDLED.filter(b=>!st.seen.includes(b.id)&&!st.demos.some(d=>d.id===b.id));st.seen.push(...BUNDLED.map(b=>b.id).filter(i=>!st.seen.includes(i)));st.demos.unshift(...JSON.parse(JSON.stringify(add)))}
 st.demos=st.demos.filter(d=>!REMOVED.includes(d.id));
+if(st.intro==="Recorded walkthroughs of our SAP AI agents and copilots across HR, order to cash, source to pay, finance and customer service.")st.intro=DEFAULT.intro;
 if(st.brand==='SAP AI demos'||st.brand==='IBM AI Hub')st.brand='IBM Consulting AI Agents';
 if(st.brand==='Northlight Consulting'&&st.client==='Contoso Group'){st.brand=DEFAULT.brand;st.client='';st.headline=DEFAULT.headline;st.intro=DEFAULT.intro}
 for(const b of BUNDLED){const d=st.demos.find(x=>x.id===b.id);if(d){d.src=b.src;d.thumb=b.thumb}}
@@ -532,7 +556,7 @@ const isHtmlFile=f=>/\.html?$/i.test(f.name)||f.type==='text/html';
 const isVid=d=>d&&(d.kind==='video'||d.kind==='vfile');
 const stored=d=>d&&(d.kind==='file'||d.kind==='vfile');
 async function vidSrc(d){if(d.kind==='video')return d.src;const b=await getF(d.id);return b instanceof Blob?URL.createObjectURL(b):''}
-const BATCH={"orders-cockpit":1,"customer-service-companion":1,"finova-r2r-multi-agent":2,"contract-specialist-agent":2,"vendor-reconciliation-agent":2,"atp-explainer":3,"s2p-invoice-control-tower":3,"condition-contracts-copilot":3,"sales-pipeline-advisor":4,"order-unblocking":4,"finance-agent":4,"hr-letters-askhr":4,"financial-close-agent":5,"ask-o2c-teams-agent":5,"probation-management":5,"dispute-resolution-agent":5,"pr-invoice-match":5,"employee-self-service":6,"guided-vendor-onboarding":6};
+const BATCH={"orders-cockpit":1,"customer-service-companion":1,"finova-r2r-multi-agent":2,"contract-specialist-agent":2,"vendor-reconciliation-agent":2,"atp-explainer":3,"s2p-invoice-control-tower":3,"condition-contracts-copilot":3,"sales-pipeline-advisor":4,"order-unblocking":4,"finance-agent":4,"hr-letters-askhr":4,"financial-close-agent":5,"ask-o2c-teams-agent":5,"probation-management":5,"dispute-resolution-agent":5,"pr-invoice-match":5,"employee-self-service":6,"guided-vendor-onboarding":6,"serial-number-audit":6};
 const altSrcs=(d,u)=>{const out=[u],m=/^videos\/([\w-]+)\.mp4$/.exec(d.src||''),b=m&&BATCH[m[1]];if(b){const f=encodeURIComponent(`videos ${b} of 6`)+'/'+m[1]+'.mp4';out.push('videos/'+f,f)}return out};
 const toastEl=$('#toast');let tt;
 const toast=m=>{toastEl.textContent=m;toastEl.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove('on'),2800)};
@@ -582,14 +606,22 @@ function renderGrid(){
 const pvBox=$('#pv');let pvFrame=null,pvUrl=null;
 function fitPv(){if(pvFrame)pvFrame.style.transform=`scale(${pvBox.clientWidth/1280})`}
 const pvRO=new ResizeObserver(fitPv);pvRO.observe(pvBox);
+const REELS=[
+ {title:'Joule Studio 2.0',sub:'IBM showreel',dur:'0:55',src:'showreels/joule-studio-showreel.mp4',poster:'showreels/joule-studio-showreel.jpg'},
+ {title:'NextLevel Bangalore',sub:'October 2024',dur:'0:34',src:'showreels/nextlevel-bangalore-showreel.mp4',poster:'showreels/nextlevel-bangalore-showreel.jpg'}
+];
+let reel=0,reelBuilt=false;
 function renderPv(){
-  const d=list()[0]||st.demos[0];
-  if(!d){pvFrame=null;pvBox.innerHTML='<div class="none">No demos yet. Add your first one to see it previewed here.</div>';return}
-  if(pvUrl){URL.revokeObjectURL(pvUrl);pvUrl=null}
-  const cap=`<div class="cap"><span>Featured: ${esc(d.title)}</span><button data-open="${esc(d.id)}">${isVid(d)?'Play recording':'Run demo'}</button></div>`;
-  if(isVid(d)){pvFrame=null;pvBox.innerHTML=`<video muted playsinline preload="none" tabindex="-1" aria-hidden="true"${d.thumb?` poster="${esc(d.thumb)}"`:''}></video>${cap}`;if(d.thumb)return;const v=pvBox.querySelector('video');vidSrc(d).then(u=>{if(!u)return;if(d.kind==='vfile')pvUrl=u;v.src=u+(d.kind==='vfile'?'#t=1':'')});return}
-  pvBox.innerHTML=`<iframe tabindex="-1" aria-hidden="true" title="Preview"></iframe>${cap}`;
-  pvFrame=pvBox.querySelector('iframe');fitPv();load(pvFrame,d);
+  if(!reelBuilt){reelBuilt=true;pvFrame=null;pvBox.classList.add('reelbox');
+    pvBox.innerHTML='<video id="reelV" controls playsinline preload="none"></video>';
+    pvBox.insertAdjacentHTML('afterend','<div class="reeltabs" role="tablist" aria-label="Showreels" id="reelTabs"></div>');
+    setReel(0,false)}
+}
+function setReel(i,play){
+  reel=i;const r=REELS[i],v=$('#reelV');
+  v.pause();v.poster=r.poster;v.src=r.src;v.setAttribute('aria-label',r.title+' showreel');
+  $('#reelTabs').innerHTML=REELS.map((x,k)=>`<button role="tab" aria-selected="${k===i}" data-reel="${k}"><b>${esc(x.title)}</b><span>${esc(x.sub)} · ${esc(x.dur)}</span></button>`).join('');
+  if(play)v.play().catch(()=>{});
 }
 function render(){renderText();renderTabs();renderGrid();renderPv()}
 
@@ -694,6 +726,7 @@ $('#bReset').onclick=e=>{
 document.addEventListener('click',e=>{
   const ed=e.target.closest('[data-edit]');if(ed){e.stopPropagation();openForm(st.demos.find(d=>d.id===ed.dataset.edit));return}
   const op=e.target.closest('[data-open]');if(op){openDemo(op.dataset.open);return}
+  const rb=e.target.closest('[data-reel]');if(rb){setReel(+rb.dataset.reel,true);return}
   const tb=e.target.closest('[data-cat]');if(tb){cat=tb.dataset.cat;renderTabs();renderGrid();renderPv();return}
   const bb=e.target.closest('[data-by]');if(bb){by=bb.dataset.by;st.by=by;cat='All';save();renderTabs();renderGrid();renderPv();return}
   if(e.target.closest('#tAdd'))openForm(null);

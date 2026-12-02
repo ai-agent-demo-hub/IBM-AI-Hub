@@ -71,6 +71,8 @@ h2{font-weight:400;font-size:32px;line-height:1.2;margin:0 0 8px}
 .tile{position:relative;display:flex;flex-direction:column;padding:24px;background:var(--bg);border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);text-align:left}
 .thumb{display:block;width:100%;aspect-ratio:16/10;margin-bottom:24px;border:1px solid var(--line);background:#e0e0e0;overflow:hidden;cursor:pointer;padding:0}
 .thumb img{display:block;width:100%;height:100%;object-fit:cover}
+a.thumb{text-decoration:none}
+.thumb .ph.live{background:#0f1c3f;color:#fff;font-size:20px;gap:6px;grid-auto-flow:column}
 .thumb .ph{display:grid;place-items:center;height:100%;font-size:32px;color:#525252}
 .acts{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;margin-top:auto;padding-top:24px}
 .acts .btn{min-height:48px;gap:32px;font-size:16px}
@@ -469,7 +471,30 @@ const BUNDLED=[
 "lob": "Finance",
 "industry": "Cross-industry",
 "dur": "6:44",
-"notes": ""
+"notes": "",
+"live": "https://finova-approuter.cfapps.eu10-004.hana.ondemand.com/"
+},
+{
+"id": "finova-gl-reclass-agent",
+"kind": "live",
+"src": "https://finova-gl-reclass.cfapps.eu10-004.hana.ondemand.com/",
+"title": "IBM TruQua Finova — GL Reclassification Agent",
+"desc": "Scans for GL postings booked to the wrong account, proposes a balanced reclassification entry and simulates it. Nothing posts to S/4HANA without explicit approval.",
+"lob": "Finance",
+"industry": "Cross-industry",
+"dur": "",
+"notes": "Live app: opens in a new tab."
+},
+{
+"id": "finova-gl-accrual-agent",
+"kind": "live",
+"src": "https://finova-accrual-agent.cfapps.eu10-004.hana.ondemand.com/",
+"title": "IBM TruQua Finova — GL Accrual Agent",
+"desc": "Finds accrual candidates such as aged GR/IR items, then proposes, simulates and posts accruals with auto-reversal. Amounts above $10,000 go to manager approval.",
+"lob": "Finance",
+"industry": "Cross-industry",
+"dur": "",
+"notes": "Live app: opens in a new tab.\nThe same agent appears in the Finova Record-to-Report recording."
 },
 {
 "id": "financial-close-agent",
@@ -526,12 +551,12 @@ try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!st||!Array.isArray(st.demos))st=JSON.parse(JSON.stringify(DEFAULT));
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 st.seen=Array.isArray(st.seen)?st.seen:[];
-{const add=BUNDLED.filter(b=>!st.seen.includes(b.id)&&!st.demos.some(d=>d.id===b.id));st.seen.push(...BUNDLED.map(b=>b.id).filter(i=>!st.seen.includes(i)));st.demos.unshift(...JSON.parse(JSON.stringify(add)))}
+{const add=BUNDLED.filter(b=>!st.seen.includes(b.id)&&!st.demos.some(d=>d.id===b.id));st.seen.push(...BUNDLED.map(b=>b.id).filter(i=>!st.seen.includes(i)));for(const b of add){const c=JSON.parse(JSON.stringify(b)),bi=BUNDLED.indexOf(b);let at=-1;for(let j=bi-1;j>=0&&at<0;j--)at=st.demos.findIndex(d=>d.id===BUNDLED[j].id);if(at<0)st.demos.unshift(c);else st.demos.splice(at+1,0,c)}}
 st.demos=st.demos.filter(d=>!REMOVED.includes(d.id));
 if(st.intro==="Recorded walkthroughs of our SAP AI agents and copilots across HR, order to cash, source to pay, finance and customer service.")st.intro=DEFAULT.intro;
 if(st.brand==='SAP AI demos'||st.brand==='IBM AI Hub')st.brand='IBM Consulting AI Agents';
 if(st.brand==='Northlight Consulting'&&st.client==='Contoso Group'){st.brand=DEFAULT.brand;st.client='';st.headline=DEFAULT.headline;st.intro=DEFAULT.intro}
-for(const b of BUNDLED){const d=st.demos.find(x=>x.id===b.id);if(d){d.src=b.src;d.thumb=b.thumb}}
+for(const b of BUNDLED){const d=st.demos.find(x=>x.id===b.id);if(d){d.src=b.src;d.thumb=b.thumb;if(b.live&&!d.live)d.live=b.live}}
 save();
 
 /* uploaded file contents live in IndexedDB (falls back to memory) */
@@ -571,6 +596,7 @@ const ORDER=()=>by==='lob'?LOBS:INDS;
 const groupNames=()=>{const seen=[...new Set(st.demos.map(gOf))],o=ORDER();return seen.sort((a,b)=>{const i=o.indexOf(a),j=o.indexOf(b);return a==='Other'?1:b==='Other'?-1:(i<0?99:i)-(j<0?99:j)||a.localeCompare(b)})};
 const sorted=()=>{const g=groupNames();return st.demos.slice().sort((a,b)=>g.indexOf(gOf(a))-g.indexOf(gOf(b)))};
 const list=()=>cat==='All'?sorted():sorted().filter(d=>gOf(d)===cat);
+const playable=()=>list().filter(d=>d.kind!=='live');
 
 function renderText(){
   $('#brand').textContent=st.brand;
@@ -588,13 +614,16 @@ function renderTabs(){
   $('#lobs').innerHTML=opts(LOBS,'lob');$('#inds').innerHTML=opts(INDS,'industry');
 }
 const safeUrl=u=>/^(https?:)?\/\//i.test(u||'')||/^[\w./-]+$/.test(u||'')?u:'';
-const tile=d=>{const other=by==='lob'?(d.industry||'Cross-industry'):(d.lob||'Other'),live=safeUrl(d.live);
-  const img=d.thumb?`<img src="${esc(d.thumb)}" alt="" loading="lazy">`:`<span class="ph" aria-hidden="true">${isVid(d)?'▶':'⧉'}</span>`;
-  const main=isVid(d)?`View recorded demo <span aria-hidden="true">▶</span>`:`Run demo <span aria-hidden="true">→</span>`;
+const tile=d=>{const other=by==='lob'?(d.industry||'Cross-industry'):(d.lob||'Other'),isLive=d.kind==='live',live=safeUrl(isLive?d.src:d.live);
+  const img=d.thumb?`<img src="${esc(d.thumb)}" alt="" loading="lazy">`:isLive?`<span class="ph live" aria-hidden="true">Live app ↗</span>`:`<span class="ph" aria-hidden="true">${isVid(d)?'▶':'⧉'}</span>`;
+  const thumb=isLive?(live?`<a class="thumb" href="${esc(live)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">${img}</a>`:`<span class="thumb">${img}</span>`):`<button class="thumb" data-open="${esc(d.id)}" tabindex="-1" aria-hidden="true">${img}</button>`;
+  const liveBtn=live?`<a class="btn" href="${esc(live)}" target="_blank" rel="noopener">View live app <span aria-hidden="true">↗</span></a>`:'';
+  const main=isLive?'':`<button class="btn${live?' out':''}" data-open="${esc(d.id)}">${isVid(d)?`View recorded demo <span aria-hidden="true">▶</span>`:`Run demo <span aria-hidden="true">→</span>`}</button>`;
+  const meta=isLive?'Live app':(d.dur||'');
   return `<div class="tile">
-    <button class="thumb" data-open="${esc(d.id)}" tabindex="-1" aria-hidden="true">${img}</button>
-    <div class="cat">${esc(other)}${d.dur?' · '+esc(d.dur):''}</div><h3>${esc(d.title)}</h3><p>${esc(d.desc)}</p>
-    <div class="acts">${live?`<a class="btn" href="${esc(live)}" target="_blank" rel="noopener">View live app <span aria-hidden="true">↗</span></a>`:''}<button class="btn${live?' out':''}" data-open="${esc(d.id)}">${main}</button></div>
+    ${thumb}
+    <div class="cat">${esc(other)}${meta?' · '+esc(meta):''}</div><h3>${esc(d.title)}</h3><p>${esc(d.desc)}</p>
+    <div class="acts">${liveBtn}${main}</div>
     <button class="ed" data-edit="${esc(d.id)}" aria-label="Edit ${esc(d.title)}" title="Edit">✎</button></div>`};
 function renderGrid(){
   const add=`<button class="tile add" id="tAdd"><h3>+ Add a demo</h3><p>Upload a recording or HTML file, or link a path.</p></button>`;
@@ -642,7 +671,7 @@ function show(){
     const tries=altSrcs(my,u);let k=0;vid.onerror=()=>{if(order[idx]!==my)return;k++;if(k<tries.length){vid.src=tries[k]}else{vid.onerror=null;toast('This recording could not be found. Check the videos folder.')}};vid.src=tries[0]});
 }
 function openDemo(id){
-  order=list().some(d=>d.id===id)?list():st.demos.slice();
+  order=playable().some(d=>d.id===id)?playable():st.demos.filter(d=>d.kind!=='live');
   if(!order.length){openForm(null);return}
   idx=Math.max(0,order.findIndex(d=>d.id===id));
   stage.classList.add('on');document.body.style.overflow='hidden';show();$('#sClose').focus();
@@ -661,9 +690,9 @@ function openForm(d){
   editing=d;$('#fDemo').reset();
   $('#fHead').textContent=d?'Edit demo':'Add demo';
   $('#fTitle').value=d?.title||'';$('#fDesc').value=d?.desc||'';$('#fLob').value=d?d.lob||'':(by==='lob'&&cat!=='All'&&cat!=='Other'?cat:'');$('#fInd').value=d?d.industry||'':(by==='industry'&&cat!=='All'?cat:'');
-  $('#fDur').value=d?.dur||'';$('#fNotes').value=d?.notes||'';$('#fLive').value=d?.live||'';$('#fUrl').value=d?.kind==='url'?d.src:'';
+  $('#fDur').value=d?.dur||'';$('#fNotes').value=d?.notes||'';$('#fLive').value=d?.live||'';$('#fUrl').value=d?.kind==='url'||d?.kind==='live'?d.src:'';
   $('#fFileHint').textContent=d?(d.kind==='sample'?'Built-in sample. Choose a file to replace it with your own.':stored(d)?'Leave empty to keep the current file.':''):'Choosing several files adds one demo for each.';
-  setKind(d?.kind==='url'?'url':'file');
+  setKind(d?.kind==='url'||d?.kind==='live'?'url':'file');
   const del=$('#fDel');del.hidden=!d;del.textContent='Delete demo';del.dataset.armed='';
   mDemo.classList.add('on');$('#fTitle').focus();
 }
@@ -684,7 +713,7 @@ $('#fDemo').onsubmit=async e=>{
   if(kind==='url'&&!url){toast('Enter a path or URL for the demo.');$('#fUrl').focus();return}
   if(editing){
     Object.assign(editing,v);if(!editing.title)editing.title='Untitled demo';
-    if(kind==='url'){if(stored(editing))delF(editing.id);editing.kind=VEXT.test(url)?'video':'url';editing.src=url}
+    if(kind==='url'){if(stored(editing))delF(editing.id);editing.kind=editing.kind==='live'?'live':VEXT.test(url)?'video':'url';editing.src=url}
     else if(files.length){const f=[...files][0],vf=isVidFile(f);await putF(editing.id,vf?f:await f.text());editing.kind=vf?'vfile':'file';editing.src=f.name;if(!v.title)editing.title=nameOf(f)}
     else if(!stored(editing)&&editing.kind!=='sample'){toast('Choose a file, or switch back to Path or URL.');return}
   }else if(kind==='url'){st.demos.push({id:uid(),kind:VEXT.test(url)?'video':'url',src:url,...v,title:v.title||url.split('/').filter(Boolean).pop()||'Untitled demo'})}
@@ -738,7 +767,7 @@ document.addEventListener('keydown',e=>{
   if(stage.classList.contains('on')&&!typing){if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)}
   const t=e.target.closest?.('.tile[data-open]');if(t&&(e.key==='Enter'||e.key===' ')&&e.target===t){e.preventDefault();openDemo(t.dataset.open)}
 });
-$('#nPresent').onclick=$('#hStart').onclick=()=>openDemo(list()[0]?.id);
+$('#nPresent').onclick=$('#hStart').onclick=()=>openDemo(playable()[0]?.id);
 $('#nAdd').onclick=$('#hAdd').onclick=()=>openForm(null);
 $('#nSet').onclick=openSet;
 
